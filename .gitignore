@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# 编辑器
+.vscode/
+.idea/
+
+# 日志
+*.log
+
+# 依赖（如后续引入构建工具）
+node_modules/

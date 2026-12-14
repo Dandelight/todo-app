@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>轻清单 · 待办事项</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1>轻清单</h1>
+      <p class="subtitle">简单而优雅的待办事项应用</p>
+    </header>
+
+    <form id="todo-form" class="todo-form" autocomplete="off">
+      <input
+        id="todo-input"
+        type="text"
+        placeholder="要做点什么？"
+        maxlength="120"
+        required
+      />
+      <button type="submit" class="btn-add">添加</button>
+    </form>
+
+    <section class="todo-stats">
+      <span id="todo-count">共 0 项</span>
+      <button id="clear-done" class="btn-link" type="button">清除已完成</button>
+    </section>
+
+    <ul id="todo-list" class="todo-list"></ul>
+
+    <p id="empty-hint" class="empty-hint">暂无事项，添加第一条吧 ✨</p>
+  </main>
+
+  <template id="todo-item-template">
+    <li class="todo-item">
+      <label class="todo-label">
+        <input type="checkbox" class="todo-check" />
+        <span class="todo-text"></span>
+      </label>
+      <button type="button" class="btn-delete" title="删除">×</button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
