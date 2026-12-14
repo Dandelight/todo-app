@@ -1,49 +1,73 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>轻清单 · 待办事项</title>
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的应用小站</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    background: linear-gradient(160deg, #1d1f2b 0%, #232638 55%, #1a1c26 100%);
+    color: #e8e9f0;
+    padding: 24px;
+  }
+  .portal { text-align: center; max-width: 720px; width: 100%; }
+  .portal h1 { font-size: 30px; letter-spacing: 4px; margin-bottom: 8px; }
+  .portal .sub { color: #8a90a6; font-size: 14px; margin-bottom: 40px; }
+  .cards { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+  .card {
+    display: block;
+    width: 280px;
+    padding: 32px 24px;
+    border-radius: 16px;
+    border: 1px solid #3c3e4a;
+    background: #262832;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: #4f6ef7;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+  }
+  .card .icon { font-size: 44px; margin-bottom: 14px; }
+  .card h2 { font-size: 20px; margin-bottom: 8px; }
+  .card p { color: #8a90a6; font-size: 13px; line-height: 1.6; }
+  .badge {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    background: rgba(79, 110, 247, 0.15);
+    color: #7d94ff;
+  }
+</style>
 </head>
 <body>
-  <main class="app">
-    <header class="app-header">
-      <h1>轻清单</h1>
-      <p class="subtitle">简单而优雅的待办事项应用</p>
-    </header>
-
-    <form id="todo-form" class="todo-form" autocomplete="off">
-      <input
-        id="todo-input"
-        type="text"
-        placeholder="要做点什么？"
-        maxlength="120"
-        required
-      />
-      <button type="submit" class="btn-add">添加</button>
-    </form>
-
-    <section class="todo-stats">
-      <span id="todo-count">共 0 项</span>
-      <button id="clear-done" class="btn-link" type="button">清除已完成</button>
-    </section>
-
-    <ul id="todo-list" class="todo-list"></ul>
-
-    <p id="empty-hint" class="empty-hint">暂无事项，添加第一条吧 ✨</p>
-  </main>
-
-  <template id="todo-item-template">
-    <li class="todo-item">
-      <label class="todo-label">
-        <input type="checkbox" class="todo-check" />
-        <span class="todo-text"></span>
-      </label>
-      <button type="button" class="btn-delete" title="删除">×</button>
-    </li>
-  </template>
-
-  <script src="app.js"></script>
+<div class="portal">
+  <h1>我的应用小站</h1>
+  <p class="sub">纯前端小应用合集 · 打开即用，数据都存在浏览器本地</p>
+  <div class="cards">
+    <a class="card" href="./maomao/">
+      <div class="icon">🐈‍⬛</div>
+      <h2>猫猫 · 桌面伙伴</h2>
+      <p>一只住在网页里的黑猫：视线跟着鼠标走，戳一下会扭一扭，还能拖动搬家、头顶冒气泡说话。</p>
+      <span class="badge">Three.js 桌宠</span>
+    </a>
+    <a class="card" href="./todo/">
+      <div class="icon">📝</div>
+      <h2>轻清单</h2>
+      <p>零依赖待办事项：添加、完成、统计、一键清理，刷新不丢数据。</p>
+      <span class="badge">原生 HTML/CSS/JS</span>
+    </a>
+  </div>
+</div>
 </body>
 </html>

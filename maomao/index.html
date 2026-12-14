@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>猫猫 · 桌面伙伴（网页版）</title>
+<link rel="icon" href="maomao.ico">
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+    font-family: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  }
+
+  /* 桌面壁纸：替代原版 Electron 透明置顶窗口的网页背景 */
+  body {
+    background:
+      radial-gradient(1200px 700px at 75% 18%, rgba(255, 213, 74, 0.10), transparent 60%),
+      radial-gradient(900px 600px at 15% 85%, rgba(79, 110, 247, 0.12), transparent 60%),
+      linear-gradient(160deg, #1d1f2b 0%, #232638 55%, #1a1c26 100%);
+  }
+
+  #stage { position: absolute; inset: 0; }
+
+  /* 400×400 的“猫窗口”，位置可拖动并记忆 */
+  #pet-wrap {
+    position: absolute;
+    width: 400px;
+    height: 400px;
+    left: 0;
+    top: 0;
+  }
+  #pet-wrap.hidden { display: none; }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  /* ---------------------------------------------------------- 气泡（与原版 pet.json 主题一致） */
+  #bubble {
+    position: absolute;
+    left: 50%;
+    bottom: 268px;
+    transform: translate(-50%, 6px);
+    max-width: 300px;
+    padding: 9px 13px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    border: 1px solid #55565F;
+    background: #2A2A31;
+    color: #FFD54A;
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: left;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease, transform 180ms ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  #bubble.show { opacity: 1; transform: translate(-50%, 0); }
+  #bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    background: #2A2A31;
+    border-right: 1px solid #55565F;
+    border-bottom: 1px solid #55565F;
+    transform: rotate(45deg);
+  }
+
+  /* ---------------------------------------------------------- 右键菜单（替代 Electron 原生菜单） */
+  #menu {
+    position: fixed;
+    min-width: 220px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid #3c3e4a;
+    background: #262832;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    z-index: 100;
+  }
+  #menu[hidden] { display: none; }
+  .menu-item {
+    position: relative;
+    padding: 8px 12px;
+    border-radius: 6px;
+    color: #e8e9f0;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+  }
+  .menu-item:hover { background: #4f6ef7; color: #fff; }
+  .menu-item.disabled { color: #6a6d7d; cursor: default; }
+  .menu-item.disabled:hover { background: none; color: #6a6d7d; }
+  .menu-sep { height: 1px; margin: 5px 8px; background: #3c3e4a; }
+  .menu-arrow { font-size: 11px; opacity: 0.7; }
+  #submenu {
+    position: absolute;
+    left: calc(100% - 4px);
+    top: -6px;
+    min-width: 180px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid #3c3e4a;
+    background: #262832;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    display: none;
+  }
+  .has-sub:hover #submenu, #submenu:hover { display: block; }
+
+  /* ---------------------------------------------------------- 召唤按钮（替代“关闭桌宠”） */
+  #summon {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid #55565F;
+    background: #2A2A31;
+    font-size: 24px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    z-index: 90;
+  }
+  #summon:hover { background: #3a3c48; }
+  #summon[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="pet-wrap">
+    <canvas id="pet-canvas"></canvas>
+    <div id="bubble"></div>
+  </div>
+</div>
+
+<div id="menu" hidden>
+  <div class="menu-item" data-cmd="console-show">打开控制窗口</div>
+  <div class="menu-item" data-cmd="console-hide">隐藏控制窗口</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item" data-cmd="poke">戳它一下（让机器人回话）</div>
+  <div class="menu-item" data-cmd="happy">让它开心一下</div>
+  <div class="menu-item" data-cmd="jump">打个招呼（蹦一下）</div>
+  <div class="menu-sep"></div>
+  <div class="menu-item has-sub">
+    更多 <span class="menu-arrow">▶</span>
+    <div id="submenu">
+      <div class="menu-item" data-cmd="dock">回到右下角</div>
+      <div class="menu-item" data-cmd="hide">隐藏猫猫</div>
+    </div>
+  </div>
+</div>
+
+<button id="summon" hidden title="召唤猫猫">🐾</button>
+
+<script>window.__DAIMON_PET_DEBUG_ENABLED__ = true;</script>
+<script src="./pet.js"></script>
+<script src="./host-web.js"></script>
+</body>
+</html>
